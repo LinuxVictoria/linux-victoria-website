@@ -41,7 +41,7 @@
 <div class="d-flex align-items-center justify-content-between mb-2">
 <h4 class="mb-0">{{ event.data.title }}</h4>
 </div>
-{% if event.data.description %}
+{% if event.data.description and not event.data.hideCardDescription %}
 <p class="mb-3">{{ event.data.description }}</p>
 {% endif %}
 <div class="mb-3">
@@ -65,12 +65,12 @@
 </span>
 </div>
 {% endif %}
-{% if event.data.location | safe %}
+{% endif %}
+{% if event.data.location and not (event.data.sessions and event.data.sessions[0].place) %}
 <div class="d-flex gap-2 mb-2 text-preline">
 <i class="bi bi-geo-alt" aria-hidden="true"></i>
 <span>{{ event.data.location | safe }}</span>
 </div>
-{% endif %}
 {% endif %}
 </div>
 <div class="mt-auto">
