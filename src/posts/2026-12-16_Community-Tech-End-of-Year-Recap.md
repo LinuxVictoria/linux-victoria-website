@@ -1,7 +1,7 @@
 ---
 title: "Recap: Community Driven Technology End of Year Gathering"
 description: "Between 30 and 50 people came to Carlton to close out 2026 with Melbourne's community tech groups. Here's who was there and where to find them in the new year."
-image: "/assets/images/community-tech-eoy-2026-recap.webp"
+image: "/assets/images/community-tech-eoy-2026-recap-card.webp"
 gallery: "/assets/images/community-tech-eoy-2026/"
 postDate: 2026-12-16
 author: Sophie A
