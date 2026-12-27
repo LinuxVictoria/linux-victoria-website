@@ -10,6 +10,7 @@ sessions:
   - time: 3pm to 5pm
   - time: 6pm to 8pm
 hideCardDescription: true
+recapPost: /posts/2026-12-16_Community-Tech-End-of-Year-Recap/
 location: "Kathleen Syme Library and Community Centre, 251 Faraday St, Carlton VIC 3053"
 ---
 
