@@ -64,11 +64,13 @@ object-fit: contain;
 </style>
 
 <div class="gallery">
-<div class="row g-3" id="gallery-all-grid">
+<div class="row g-3" id="gallery-all-grid"{% if galleryPaged %} style="scroll-margin-top: 100px"{% endif %}>
 {% for img in displayImages %}
 <div class="col-6 col-sm-4 col-md-3 col-lg-2">
 <div class="card border-0 shadow-sm">
-<img src="{{ img.src }}" 
+<img src="{{ img.src | thumbnail }}" 
+loading="lazy"
+decoding="async"
 class="card-img gallery-all-thumbnail" 
 alt="Gallery image: {{ img.filename | replace('-', ' ') | replace('_', ' ') }}"
 data-index="{{ loop.index0 }}"
@@ -78,6 +80,69 @@ data-gallery-all="true">
 {% endfor %}
 </div>
 </div>
+
+{% if galleryPaged %}
+<nav class="d-flex flex-wrap justify-content-center align-items-center gap-3 mt-4 d-none" id="gallery-pages" aria-label="Gallery pages">
+<button type="button" class="btn btn-outline-primary" id="gallery-prev"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Previous</button>
+<span id="gallery-status" role="status"></span>
+<button type="button" class="btn btn-primary" id="gallery-next">Next<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
+<div class="d-flex align-items-center gap-2">
+<label for="gallery-size-select">Photos per page</label>
+<select class="form-select w-auto border-primary text-primary" id="gallery-size-select">
+{% for size in [2, 4, 6, 8, 10, 12, 24, 48] %}
+<option value="{{ size }}"{% if size == 24 %} selected{% endif %}>{{ size }}</option>
+{% endfor %}
+<option value="all">All</option>
+</select>
+</div>
+</nav>
+<script>
+(function() {
+const grid = document.getElementById('gallery-all-grid');
+const cards = Array.from(grid.children);
+const select = document.getElementById('gallery-size-select');
+const pages = document.getElementById('gallery-pages');
+const prev = document.getElementById('gallery-prev');
+const next = document.getElementById('gallery-next');
+const status = document.getElementById('gallery-status');
+const params = new URLSearchParams(location.search);
+
+if (Array.from(select.options).some(option => option.value === params.get('show'))) {
+select.value = params.get('show');
+}
+let page = parseInt(params.get('page'), 10) || 1;
+
+function render() {
+const size = select.value === 'all' ? cards.length : Number(select.value);
+const total = Math.ceil(cards.length / size);
+page = Math.min(Math.max(page, 1), total);
+cards.forEach((card, i) => {
+card.hidden = i < (page - 1) * size || i >= page * size;
+});
+status.textContent = 'Page ' + page + ' of ' + total;
+prev.disabled = page === 1;
+next.disabled = page === total;
+[prev, status, next].forEach(el => el.classList.toggle('d-none', total === 1));
+}
+
+function goTo(newPage) {
+page = newPage;
+render();
+const url = new URL(location.href);
+url.searchParams.set('show', select.value);
+url.searchParams.set('page', page);
+history.replaceState(null, '', url);
+}
+
+select.addEventListener('change', () => goTo(1));
+prev.addEventListener('click', () => { goTo(page - 1); grid.scrollIntoView(); });
+next.addEventListener('click', () => { goTo(page + 1); grid.scrollIntoView(); });
+
+pages.classList.remove('d-none');
+render();
+})();
+</script>
+{% endif %}
 
 {% if galleryLimit and galleryLimit > 0 and allImages | length > galleryLimit %}
 <div class="text-center mt-4">
