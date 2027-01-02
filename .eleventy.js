@@ -454,8 +454,10 @@ module.exports = function (eleventyConfig) {
         };
       });
     
-    return [...events, ...posts]
-      .sort((a, b) => b.date - a.date);
+    const sorted = [...events, ...posts].sort((a, b) => b.date - a.date);
+    const folder = entry => entry.gallery.replace(/\/+$/, '');
+    return sorted.filter((entry, i) =>
+      !sorted.slice(i + 1).some(older => folder(older) === folder(entry)));
   });
 
   // Date formatting filter - uses site.json dateFormat as default
@@ -470,6 +472,12 @@ module.exports = function (eleventyConfig) {
       console.warn(`Error formatting date: ${dateInput} - ${err.message}`);
       return String(dateInput);
     }
+  });
+
+  eleventyConfig.addFilter("thumbnail", function (src, width = 480) {
+    if (!process.env.NETLIFY) return src;
+    const url = encodeURIComponent(src.replace(/\/{2,}/g, '/'));
+    return `/.netlify/images?url=${url}&w=${width}&q=75`;
   });
 
   // Concat filter for Nunjucks
